@@ -232,10 +232,20 @@ function CurrentOwners() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shop_owners')
-        .select('id, shop_id, user_id, assigned_at, shops(name, area), profiles(full_name, phone)')
+        .select('id, shop_id, user_id, assigned_at, shops(name, area)')
         .order('assigned_at', { ascending: false });
       if (error) throw error;
-      return data || [];
+      const rows = data || [];
+      const userIds = Array.from(new Set(rows.map((r: any) => r.user_id)));
+      let profilesById: Record<string, { full_name: string | null; phone: string | null }> = {};
+      if (userIds.length) {
+        const { data: profs } = await supabase
+          .from('profiles')
+          .select('id, full_name, phone')
+          .in('id', userIds);
+        (profs || []).forEach((p: any) => { profilesById[p.id] = p; });
+      }
+      return rows.map((r: any) => ({ ...r, profiles: profilesById[r.user_id] || null }));
     },
   });
 
