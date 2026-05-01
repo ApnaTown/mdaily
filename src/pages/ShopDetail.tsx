@@ -76,6 +76,19 @@ export default function ShopDetail() {
     }
   }, [shop, user, params, setParams]);
 
+  // Is this shop claimed by anyone? (public-safe count)
+  const { data: isClaimed } = useQuery({
+    queryKey: ['shop-claimed', shop?.id],
+    enabled: !!shop?.id,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from('shop_owners')
+        .select('id', { count: 'exact', head: true })
+        .eq('shop_id', shop!.id);
+      return (count ?? 0) > 0;
+    },
+  });
+
   // Is the current user already an owner of this shop?
   const { data: isOwner } = useQuery({
     queryKey: ['is-owner', shop?.id, user?.id],
