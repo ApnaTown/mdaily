@@ -76,11 +76,14 @@ export default function ShopDetail() {
     }
   }, [shop, user, params, setParams]);
 
-  // Is this shop claimed by anyone? (public-safe count)
+  // Is this shop claimed by anyone? (uses SECURITY DEFINER RPC so anon can read)
   const { data: isClaimed } = useQuery({
     queryKey: ['shop-claimed', shop?.id],
     enabled: !!shop?.id,
     queryFn: async () => {
+      const { data, error } = await supabase.rpc('shop_is_claimed' as any, { _shop_id: shop!.id });
+      if (!error && typeof data === 'boolean') return data;
+      // Fallback: direct count (works for admins/owners under RLS)
       const { count } = await supabase
         .from('shop_owners')
         .select('id', { count: 'exact', head: true })
