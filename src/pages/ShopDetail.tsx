@@ -427,8 +427,27 @@ export default function ShopDetail() {
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 text-primary font-semibold text-sm hover:bg-primary/10 active:scale-[0.99] transition-all"
           >
             <BadgePlus className="w-4 h-4" />
+        {/* Claim CTA — hidden once shop is claimed by anyone, or when current user owns it, or when admin viewing */}
+        {!isOwner && !isAdmin && !isClaimed && (
+          <button
+            onClick={() => {
+              if (!user) {
+                navigate(`/auth?next=/shop/${(shop as any).slug || shop.id}&claim=1`);
+              } else {
+                setShowClaim(true);
+              }
+            }}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 text-primary font-semibold text-sm hover:bg-primary/10 active:scale-[0.99] transition-all"
+          >
+            <BadgePlus className="w-4 h-4" />
             Is this your shop? Claim it
           </button>
+        )}
+        {!isOwner && isClaimed && (
+          <div className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-success/10 text-success font-semibold text-sm border border-success/30">
+            <ShieldCheck className="w-4 h-4" />
+            This shop has been claimed
+          </div>
         )}
         {isOwner && (
           <button
