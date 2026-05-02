@@ -7,6 +7,7 @@ import { Phone, MessageCircle, ArrowLeft, MapPin, Clock, Tag, Share2, ShieldChec
 import { UserMenuDrawer } from '@/components/UserMenuDrawer';
 import { ClaimShopModal } from '@/components/ClaimShopModal';
 import { ClaimedBadge } from '@/components/shared/ClaimedBadge';
+import { ShopImage } from '@/components/shared/ShopImage';
 import { useAuth } from '@/hooks/useAuth';
 import { formatTime, isShopOpen } from '@/lib/shopUtils';
 import { toast } from 'sonner';
