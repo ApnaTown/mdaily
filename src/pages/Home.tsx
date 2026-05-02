@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { isShopOpen } from '@/lib/shopUtils';
 import { RequestListingModal } from '@/components/RequestListingModal';
 import { ClaimedBadge } from '@/components/shared/ClaimedBadge';
+import { ShopImage } from '@/components/shared/ShopImage';
 import logoIcon from '@/assets/logo-icon.png';
 import {
   Drawer,
