@@ -33,7 +33,7 @@ export function ClaimedBadge({ size = 'sm' }: { size?: 'sm' | 'md' }) {
                    transition-all duration-150"
         style={{
           background: 'hsl(var(--success))',
-          color: 'hsl(var(--success-foreground, 0 0% 100%))',
+          color: 'hsl(var(--success-foreground))',
         }}
       >
         Claimed by owner
