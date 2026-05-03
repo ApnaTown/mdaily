@@ -84,6 +84,7 @@ function MenuDivider() {
 /* ─── Main component ─────────────────────────────────────────────────── */
 export function UserMenuDrawer() {
   const [open, setOpen] = useState(false);
+  const [showRequestModal, setShowRequestModal] = useState(false);
   const { user, isAdmin, isShopkeeper, signOut } = useAuth();
   const navigate = useNavigate();
 
