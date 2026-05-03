@@ -209,12 +209,18 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
         <input value={form.address} onChange={(e) => set('address', e.target.value)} className={inputCls} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Opening (e.g. 9:00 AM)">
-          <input value={form.opening_time} onChange={(e) => set('opening_time', e.target.value)} placeholder="9:00 AM" className={inputCls} />
-        </Field>
-        <Field label="Closing (e.g. 9:00 PM)">
-          <input value={form.closing_time} onChange={(e) => set('closing_time', e.target.value)} placeholder="9:00 PM" className={inputCls} />
-        </Field>
+        <TimePickerField
+          label="Opening time"
+          optional
+          value={form.opening_time}
+          onChange={(v) => set('opening_time', v)}
+        />
+        <TimePickerField
+          label="Closing time"
+          optional
+          value={form.closing_time}
+          onChange={(v) => set('closing_time', v)}
+        />
       </div>
 
       <p className="text-[11px] text-muted-foreground">
