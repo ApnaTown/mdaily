@@ -112,7 +112,6 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
     opening_time: shop.opening_time || '',
     closing_time: shop.closing_time || '',
     is_open: shop.is_open ?? true,
-    image_url: shop.image_url || '',
   });
   const [saving, setSaving] = useState(false);
   const [togglingOpen, setTogglingOpen] = useState(false);
