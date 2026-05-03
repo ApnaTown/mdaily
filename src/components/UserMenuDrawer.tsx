@@ -303,6 +303,10 @@ export function UserMenuDrawer() {
           </div>
         </DrawerContent>
       </Drawer>
+
+      {showRequestModal && (
+        <RequestListingModal onClose={() => setShowRequestModal(false)} />
+      )}
     </>
   );
 }
