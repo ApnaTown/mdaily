@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Bookmark, MapPin, Bell, Settings, HelpCircle, LogOut, LogIn, UserPlus, ChevronRight, Sparkles, ShieldCheck, Store } from 'lucide-react';
+import { User, Bookmark, MapPin, Bell, Settings, HelpCircle, LogOut, LogIn, UserPlus, ChevronRight, Sparkles, ShieldCheck, Store, PlusCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { RequestListingModal } from '@/components/RequestListingModal';
 import {
   Drawer,
   DrawerContent,
