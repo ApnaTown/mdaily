@@ -5,6 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Store, ArrowLeft, Loader2, Phone, MessageCircle, Save, ChevronDown, ShieldCheck, Power } from 'lucide-react';
 import { toast } from 'sonner';
+import { TimePickerField } from '@/components/shared/TimePickerField';
+import { ClaimedBadge } from '@/components/shared/ClaimedBadge';
 
 const inputCls =
   'w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm';
