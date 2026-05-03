@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Bookmark, MapPin, Bell, Settings, HelpCircle, LogOut, LogIn, UserPlus, ChevronRight, Sparkles, ShieldCheck, Store, PlusCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { RequestListingModal } from '@/components/RequestListingModal';
 import {
   Drawer,
   DrawerContent,
@@ -84,7 +83,6 @@ function MenuDivider() {
 /* ─── Main component ─────────────────────────────────────────────────── */
 export function UserMenuDrawer() {
   const [open, setOpen] = useState(false);
-  const [showRequestModal, setShowRequestModal] = useState(false);
   const { user, isAdmin, isShopkeeper, signOut } = useAuth();
   const navigate = useNavigate();
 
@@ -210,9 +208,13 @@ export function UserMenuDrawer() {
           <div className="py-1">
             <MenuRow
               icon={<PlusCircle className="w-4 h-4" />}
-              label="Add New Shop"
-              desc="Submit a shop listing for review"
-              onClick={() => { setOpen(false); setShowRequestModal(true); }}
+              label="List a New Shop"
+              desc="Add your business to the directory"
+              onClick={() => {
+                setOpen(false);
+                if (user) navigate('/?list-shop=1');
+                else navigate('/auth?next=' + encodeURIComponent('/?list-shop=1'));
+              }}
             />
             <MenuRow
               icon={<Bookmark className="w-4 h-4" />}
@@ -303,10 +305,6 @@ export function UserMenuDrawer() {
           </div>
         </DrawerContent>
       </Drawer>
-
-      {showRequestModal && (
-        <RequestListingModal onClose={() => setShowRequestModal(false)} />
-      )}
     </>
   );
 }
