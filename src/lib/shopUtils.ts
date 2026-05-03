@@ -68,6 +68,14 @@ export function getShopStatus(shop: {
 }): ShopStatus {
   const { opening_time, closing_time, is_open } = shop;
 
+  // Manual override: owner toggled CLOSED → always closed, regardless of hours.
+  if (is_open === false) {
+    if (opening_time && closing_time) {
+      return { open: false, label: `Closed · opens ${formatTime(opening_time)}`, urgency: 'normal' };
+    }
+    return { open: false, label: 'Closed', urgency: 'normal' };
+  }
+
   // No hours → fall back to the manual flag with no countdown
   if (!opening_time || !closing_time) {
     return { open: is_open, label: is_open ? 'Open' : 'Closed', urgency: 'normal' };
@@ -81,9 +89,16 @@ export function getShopStatus(shop: {
   const closeMins = ch * 60 + cm;
   const overnight = closeMins < openMins;
 
-  const open = overnight
+  const insideHours = overnight
     ? (nowMins >= openMins || nowMins < closeMins)
     : (nowMins >= openMins && nowMins < closeMins);
+
+  // Manual override: owner toggled OPEN but we're outside scheduled hours → keep open.
+  if (!insideHours) {
+    return { open: true, label: 'Open now', urgency: 'normal' };
+  }
+
+  const open = insideHours;
 
   // Mod-1440 distance forward in minutes (handles overnight cleanly)
   const minutesUntil = (target: number) => ((target - nowMins) % 1440 + 1440) % 1440;
