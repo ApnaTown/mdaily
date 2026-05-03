@@ -98,24 +98,13 @@ export function getShopStatus(shop: {
     return { open: true, label: 'Open now', urgency: 'normal' };
   }
 
-  const open = insideHours;
-
-  // Mod-1440 distance forward in minutes (handles overnight cleanly)
+  // Inside scheduled hours, owner has not overridden → countdown to close.
   const minutesUntil = (target: number) => ((target - nowMins) % 1440 + 1440) % 1440;
-
-  if (open) {
-    const mLeft = minutesUntil(closeMins) || 1440;
-    if (mLeft <= 60) {
-      return { open: true, label: `Closes in ${formatDuration(mLeft)}`, urgency: 'imminent' };
-    }
-    return { open: true, label: `Open · until ${formatTime(closing_time)}`, urgency: 'normal' };
-  } else {
-    const mUntil = minutesUntil(openMins) || 1440;
-    if (mUntil <= 60) {
-      return { open: false, label: `Opens in ${formatDuration(mUntil)}`, urgency: 'imminent' };
-    }
-    return { open: false, label: `Closed · opens ${formatTime(opening_time)}`, urgency: 'normal' };
+  const mLeft = minutesUntil(closeMins) || 1440;
+  if (mLeft <= 60) {
+    return { open: true, label: `Closes in ${formatDuration(mLeft)}`, urgency: 'imminent' };
   }
+  return { open: true, label: `Open · until ${formatTime(closing_time)}`, urgency: 'normal' };
 }
 
 /** "47 min" or "2h 5m" — compact, mobile-friendly. */
