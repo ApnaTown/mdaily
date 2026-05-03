@@ -154,16 +154,20 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
 
   return (
     <div className="bg-card rounded-2xl border border-border p-4 space-y-4 mb-4">
-      {shop.is_verified && (
-        <div className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-semibold w-fit">
-          <ShieldCheck className="w-3.5 h-3.5" /> Verified shop
-        </div>
-      )}
+      <div className="flex items-center gap-2 flex-wrap">
+        {shop.is_verified && (
+          <div className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-semibold">
+            <ShieldCheck className="w-3.5 h-3.5" /> Verified shop
+          </div>
+        )}
+        <ClaimedBadge size="md" />
+      </div>
 
-      {/* Quick open toggle */}
+      {/* Quick open toggle — owner override, takes priority over scheduled hours */}
       <button
         onClick={quickToggleOpen}
         disabled={togglingOpen}
+        aria-pressed={form.is_open}
         className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border-2 font-bold text-sm transition-all ${
           form.is_open
             ? 'bg-success/10 border-success/40 text-success'
@@ -171,11 +175,15 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
         } disabled:opacity-50`}
       >
         <span className="flex items-center gap-2">
-          <Power className="w-4 h-4" />
-          {form.is_open ? 'OPEN — accepting customers' : 'CLOSED'}
+          {togglingOpen ? <Loader2 className="w-4 h-4 animate-spin" /> : <Power className="w-4 h-4" />}
+          {form.is_open ? 'OPEN — accepting customers' : 'CLOSED — not accepting right now'}
         </span>
         <span className="text-[11px] font-semibold opacity-80">Tap to toggle</span>
       </button>
+
+      <p className="text-[11px] text-muted-foreground -mt-2">
+        This toggle overrides your scheduled hours below. Use it for breaks, holidays or unexpected closures.
+      </p>
 
       <Field label="Shop name *">
         <input value={form.name} onChange={(e) => set('name', e.target.value)} className={inputCls} />
