@@ -209,6 +209,12 @@ export function UserMenuDrawer() {
           {/* Main menu items */}
           <div className="py-1">
             <MenuRow
+              icon={<PlusCircle className="w-4 h-4" />}
+              label="Add New Shop"
+              desc="Submit a shop listing for review"
+              onClick={() => { setOpen(false); setShowRequestModal(true); }}
+            />
+            <MenuRow
               icon={<Bookmark className="w-4 h-4" />}
               label="Saved Shops"
               desc="Your bookmarked local shops"
