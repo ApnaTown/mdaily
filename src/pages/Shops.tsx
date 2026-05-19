@@ -79,12 +79,15 @@ export default function Shops() {
     return () => clearTimeout(t);
   }, [localSearch]);
 
-  // Reset page whenever filters or search change
+  // Reset page whenever filters or search change (skip on first run so we
+  // preserve the ?page= value when arriving from a back-navigation).
+  const filtersInitialRun = useRef(true);
   useEffect(() => {
+    if (filtersInitialRun.current) { filtersInitialRun.current = false; return; }
     setPage(1);
   }, [debouncedSearch, availability, selectedAreas, selectedCategories, verifiedOnly]);
 
-  // Persist filter state into the URL so back-navigation from ShopDetail restores it.
+  // Persist filter + page state into the URL so back-navigation from ShopDetail restores it.
   // Uses replace:true so each filter tweak doesn't add a history entry — back button
   // still moves one logical page at a time.
   useEffect(() => {
@@ -95,9 +98,10 @@ export default function Shops() {
     else if (verifiedOnly) params.set('filter', 'verified');
     selectedAreas.forEach((a) => params.append('area', a));
     selectedCategories.forEach((c) => params.append('category', c));
+    if (page > 1) params.set('page', String(page));
     setSearchParams(params, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, availability, verifiedOnly, selectedAreas, selectedCategories]);
+  }, [debouncedSearch, availability, verifiedOnly, selectedAreas, selectedCategories, page]);
 
   useEffect(() => {
     if (debouncedSearch) {
