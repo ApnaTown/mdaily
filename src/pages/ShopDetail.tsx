@@ -30,6 +30,7 @@ export default function ShopDetail() {
   const navigate = useNavigate();
   const goBack = useSmartBack();
   const [imgError, setImgError] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const { user, isAdmin } = useAuth();
   const [params, setParams] = useSearchParams();
   const [showClaim, setShowClaim] = useState(false);
