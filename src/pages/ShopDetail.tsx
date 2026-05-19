@@ -9,6 +9,7 @@ import { BookmarkButton } from '@/components/BookmarkButton';
 import { ClaimShopModal } from '@/components/ClaimShopModal';
 import { ClaimedBadge } from '@/components/shared/ClaimedBadge';
 import { ShopImage } from '@/components/shared/ShopImage';
+import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { useAuth } from '@/hooks/useAuth';
 import { formatTime, isShopOpen } from '@/lib/shopUtils';
 import { toast } from 'sonner';
