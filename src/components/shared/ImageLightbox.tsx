@@ -103,10 +103,8 @@ export function ImageLightbox({
           touchStartX.current = null;
         }}
       >
-        <div className="relative w-full" style={{ maxHeight: '88vh' }}>
-          <div className="relative w-full flex items-center justify-center" style={{ minHeight: '50vh' }}>
-            <ShopImageContained key={images[index]} src={images[index]} alt={`${alt} (${index + 1} of ${total})`} />
-          </div>
+        <div className="relative w-full flex items-center justify-center" style={{ minHeight: '50vh' }}>
+          <LightboxImage key={images[index]} src={images[index]} alt={`${alt} (${index + 1} of ${total})`} />
         </div>
       </div>
 
@@ -129,18 +127,28 @@ export function ImageLightbox({
   );
 }
 
-/** Variant of ShopImage that lets the image size to its natural ratio (no forced cover). */
-function ShopImageContained({ src, alt }: { src: string; alt: string }) {
+/** Full-size image for the lightbox — preserves natural aspect ratio. */
+function LightboxImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const sized = optimizedImage(src, { width: 1600, quality: 85 }) || src;
+  const srcSet = optimizedSrcSet(src, 1600, 85);
   return (
-    <div className="relative w-full flex items-center justify-center">
-      <ShopImage
-        src={src}
+    <div className="relative flex items-center justify-center w-full">
+      {!loaded && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+        </div>
+      )}
+      <img
+        src={sized}
+        srcSet={srcSet}
         alt={alt}
-        targetWidth={1600}
-        quality={85}
-        loading="eager"
-        fetchPriority="high"
-        className="max-w-full max-h-[88vh] w-auto h-auto object-contain mx-auto"
+        decoding="async"
+        // @ts-ignore
+        fetchpriority="high"
+        className="max-w-full max-h-[88vh] w-auto h-auto object-contain mx-auto transition-opacity duration-200"
+        style={{ opacity: loaded ? 1 : 0 }}
+        onLoad={() => setLoaded(true)}
       />
     </div>
   );
