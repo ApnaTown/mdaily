@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { ShopImage } from './ShopImage';
+import { optimizedImage, optimizedSrcSet } from '@/lib/uxUtils';
 
 /**
  * Fullscreen image viewer with close button + optional carousel.
