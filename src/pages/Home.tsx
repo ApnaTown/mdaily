@@ -293,7 +293,7 @@ export default function Home() {
 
   const visibleCategories = useMemo(
     () => (showAllCats ? sortedCategories : sortedCategories.slice(0, CATS_PER_PAGE)),
-    [sortedCategories, showAllCats, CATS_PER_PAGE]
+    [sortedCategories, showAllCats]
   );
   const canExpandCats = sortedCategories.length > CATS_PER_PAGE;
 
