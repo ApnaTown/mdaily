@@ -189,10 +189,17 @@ export default function Home() {
   const [sheetVerifiedOnly, setSheetVerifiedOnly] = useState(false);
 
   const navigate = useNavigate();
-  const searchRef = useRef<HTMLInputElement>(null);
   const categorySectionRef = useRef<HTMLElement>(null);
   // Track scroll animation frame so rapid toggles don't stack competing scrolls
   const scrollRafRef = useRef<number | null>(null);
+
+  // Cancel any pending scroll rAF on unmount
+  useEffect(() => () => {
+    if (scrollRafRef.current !== null) {
+      cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = null;
+    }
+  }, []);
 
   const { data: categories = [], isLoading: catsLoading } = useQuery({
     queryKey: ['categories'],
