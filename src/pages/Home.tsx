@@ -86,7 +86,7 @@ function CompactShopCard({ shop }: { shop: any }) {
         </div>
       ) : (
         <div
-          className="w-full flex items-center justify-center py-4"
+          className="relative w-full flex items-center justify-center py-4"
           style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.06), hsl(var(--primary) / 0.02))' }}
         >
           <span className="text-3xl">{catIcon}</span>
