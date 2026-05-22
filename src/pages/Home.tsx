@@ -745,38 +745,36 @@ export default function Home() {
           ) : sortedCategories.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">No categories yet.</div>
           ) : (
-            <>
-              <div className="grid grid-cols-3 gap-2.5">
-                {visibleCategories.map((cat) => {
-                  const count = catShopCounts[cat.id] || 0;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => navigate(`/shops?category=${encodeURIComponent(cat.name)}`)}
-                      className="group relative flex flex-col items-center gap-1.5 bg-card rounded-xl p-2.5 sm:p-3 border border-border hover:border-primary/50 hover:shadow-md transition-all duration-200 active:scale-[0.96]"
-                    >
-                      {count > 0 && (
-                        <span
-                          className="absolute top-1 right-1 text-[9px] sm:text-[10px] font-bold min-w-[18px] text-center px-1 sm:px-1.5 py-0.5 rounded-full leading-none"
-                          style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
-                        >
-                          {count}
-                        </span>
-                      )}
-                      <div
-                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform duration-200"
-                        style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.04))' }}
+            <div className="grid grid-cols-3 gap-2.5">
+              {visibleCategories.map((cat) => {
+                const count = catShopCounts[cat.id] || 0;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => navigate(`/shops?category=${encodeURIComponent(cat.name)}`)}
+                    className="group relative flex flex-col items-center gap-1.5 bg-card rounded-xl p-2.5 sm:p-3 border border-border hover:border-primary/50 hover:shadow-md transition-all duration-200 active:scale-[0.96]"
+                  >
+                    {count > 0 && (
+                      <span
+                        className="absolute top-1 right-1 text-[9px] sm:text-[10px] font-bold min-w-[18px] text-center px-1 sm:px-1.5 py-0.5 rounded-full leading-none"
+                        style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
                       >
-                        {cat.icon}
-                      </div>
-                      <span className="text-[10px] sm:text-xs font-semibold text-foreground text-center leading-tight line-clamp-2 w-full">
-                        {cat.name}
+                        {count}
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
+                    )}
+                    <div
+                      className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform duration-200"
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.04))' }}
+                    >
+                      {cat.icon}
+                    </div>
+                    <span className="text-[10px] sm:text-xs font-semibold text-foreground text-center leading-tight line-clamp-2 w-full">
+                      {cat.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </section>
 
