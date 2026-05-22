@@ -86,7 +86,7 @@ function CompactShopCard({ shop }: { shop: any }) {
         </div>
       ) : (
         <div
-          className="w-full flex items-center justify-center py-4"
+          className="relative w-full flex items-center justify-center py-4"
           style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.06), hsl(var(--primary) / 0.02))' }}
         >
           <span className="text-3xl">{catIcon}</span>
@@ -189,10 +189,17 @@ export default function Home() {
   const [sheetVerifiedOnly, setSheetVerifiedOnly] = useState(false);
 
   const navigate = useNavigate();
-  const searchRef = useRef<HTMLInputElement>(null);
   const categorySectionRef = useRef<HTMLElement>(null);
   // Track scroll animation frame so rapid toggles don't stack competing scrolls
   const scrollRafRef = useRef<number | null>(null);
+
+  // Cancel any pending scroll rAF on unmount
+  useEffect(() => () => {
+    if (scrollRafRef.current !== null) {
+      cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = null;
+    }
+  }, []);
 
   const { data: categories = [], isLoading: catsLoading } = useQuery({
     queryKey: ['categories'],
@@ -286,7 +293,7 @@ export default function Home() {
 
   const visibleCategories = useMemo(
     () => (showAllCats ? sortedCategories : sortedCategories.slice(0, CATS_PER_PAGE)),
-    [sortedCategories, showAllCats, CATS_PER_PAGE]
+    [sortedCategories, showAllCats]
   );
   const canExpandCats = sortedCategories.length > CATS_PER_PAGE;
 
@@ -516,7 +523,6 @@ export default function Home() {
               }`}
             />
             <input
-              ref={searchRef}
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -536,7 +542,7 @@ export default function Home() {
 
             {/* Autocomplete suggestions dropdown */}
             {searchFocused && searchSuggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-card border border-border rounded-xl shadow-2xl z-[999] overflow-hidden max-h-[320px] overflow-y-auto">
+              <div className="absolute left-0 right-0 top-full mt-1 bg-card border border-border rounded-xl shadow-2xl z-[999] max-h-[320px] overflow-y-auto">
                 {searchSuggestions.map((shop: any) => {
                   const catName = shop.shop_categories?.[0]?.categories?.name;
                   const shopPath = shop.slug ? `/shop/${shop.slug}` : `/shop/${shop.id}`;
@@ -739,38 +745,36 @@ export default function Home() {
           ) : sortedCategories.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">No categories yet.</div>
           ) : (
-            <>
-              <div className="grid grid-cols-3 gap-2.5">
-                {visibleCategories.map((cat) => {
-                  const count = catShopCounts[cat.id] || 0;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => navigate(`/shops?category=${encodeURIComponent(cat.name)}`)}
-                      className="group relative flex flex-col items-center gap-1.5 bg-card rounded-xl p-2.5 sm:p-3 border border-border hover:border-primary/50 hover:shadow-md transition-all duration-200 active:scale-[0.96]"
-                    >
-                      {count > 0 && (
-                        <span
-                          className="absolute top-1 right-1 text-[9px] sm:text-[10px] font-bold min-w-[18px] text-center px-1 sm:px-1.5 py-0.5 rounded-full leading-none"
-                          style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
-                        >
-                          {count}
-                        </span>
-                      )}
-                      <div
-                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform duration-200"
-                        style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.04))' }}
+            <div className="grid grid-cols-3 gap-2.5">
+              {visibleCategories.map((cat) => {
+                const count = catShopCounts[cat.id] || 0;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => navigate(`/shops?category=${encodeURIComponent(cat.name)}`)}
+                    className="group relative flex flex-col items-center gap-1.5 bg-card rounded-xl p-2.5 sm:p-3 border border-border hover:border-primary/50 hover:shadow-md transition-all duration-200 active:scale-[0.96]"
+                  >
+                    {count > 0 && (
+                      <span
+                        className="absolute top-1 right-1 text-[9px] sm:text-[10px] font-bold min-w-[18px] text-center px-1 sm:px-1.5 py-0.5 rounded-full leading-none"
+                        style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
                       >
-                        {cat.icon}
-                      </div>
-                      <span className="text-[10px] sm:text-xs font-semibold text-foreground text-center leading-tight line-clamp-2 w-full">
-                        {cat.name}
+                        {count}
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
+                    )}
+                    <div
+                      className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl group-hover:scale-110 transition-transform duration-200"
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.04))' }}
+                    >
+                      {cat.icon}
+                    </div>
+                    <span className="text-[10px] sm:text-xs font-semibold text-foreground text-center leading-tight line-clamp-2 w-full">
+                      {cat.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </section>
 
