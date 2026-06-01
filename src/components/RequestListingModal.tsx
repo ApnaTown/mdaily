@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Loader2, CheckCircle2, Store, MapPin, Navigation, Link2, ExternalLink, Send, FlaskConical, ShieldCheck, LogIn } from 'lucide-react';
+import { X, Loader2, CheckCircle2, Store, MapPin, Navigation, Send, FlaskConical, ShieldCheck, LogIn } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { formatTime, normalizePhone } from '@/lib/shopUtils';
 import { compressImage } from '@/lib/imageUtils';
-import { parseGoogleMapsLink } from '@/lib/mapsUtils';
 import { TimePickerField } from '@/components/shared/TimePickerField';
 import { ImageCropPicker } from '@/components/shared/ImageCropPicker';
 import { AmenitiesPicker } from '@/components/shared/AmenitiesPicker';
+import { LocationMapPicker, MUKTAINAGAR_CENTER, type Coords } from '@/components/shared/LocationMapPicker';
 import { DEV_AUTOFILL, DUMMY_SHOP_DATA } from '@/lib/devHelpers';
 import { uploadShopImage } from '@/lib/storageNaming';
+
 
 /* ── helpers ────────────────────────────────────────────────────── */
 
