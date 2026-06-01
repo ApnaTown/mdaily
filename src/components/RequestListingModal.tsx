@@ -270,7 +270,7 @@ export function RequestListingModal({ onClose }: Props) {
       status: 'pending',
       latitude: form.latitude ? parseFloat(form.latitude) : null,
       longitude: form.longitude ? parseFloat(form.longitude) : null,
-      maps_link: mapsLink || null,
+      maps_link: null,
       amenities: amenities.length > 0 ? amenities : null,
       submitter_user_id: user?.id ?? null,
     }).select('id').single();
