@@ -71,10 +71,12 @@ export function RequestListingModal({ onClose }: Props) {
   });
   const [amenities, setAmenities] = useState<string[]>([]);
 
-  const [mapsLink, setMapsLink]         = useState('');
-  const [mapsLinkInput, setMapsLinkInput] = useState('');
-  const [mapsLinkError, setMapsLinkError] = useState('');
-  const [parsedPreview, setParsedPreview] = useState<{ lat: number; lng: number; rawUrl: string } | null>(null);
+  // Best-effort initial map center captured once on mount via the browser's
+  // geolocation API. The map can render before this resolves — it just falls
+  // back to Muktainagar in the meantime.
+  const [mapInitialCenter, setMapInitialCenter] = useState<Coords | null>(null);
+
+
 
   const [errors, setErrors]     = useState<Record<string, string>>({});
   const [saving, setSaving]     = useState(false);
