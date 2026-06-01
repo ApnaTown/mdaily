@@ -485,9 +485,8 @@ export function RequestListingModal({ onClose }: Props) {
               </button>
             </div>
           </div>
-
-          </div>
           {errors.location && <p className="text-xs text-destructive mt-1 flex items-center gap-1"><MapPin className="w-3 h-3 shrink-0" />{errors.location}</p>}
+
 
           {/* ── Section: Schedule ─────────────────────────────── */}
           <SectionDivider label="Schedule" />
