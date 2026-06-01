@@ -199,6 +199,22 @@ export function RequestListingModal({ onClose }: Props) {
   };
 
   /* ── Location ───────────────────────────────────────────────── */
+  // On mount, try to capture the user's current position once so the embedded
+  // map can open centred on them. Silent fallback to Muktainagar otherwise.
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    let cancelled = false;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (cancelled) return;
+        setMapInitialCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      () => { /* ignore — map will use Muktainagar fallback */ },
+      { timeout: 8000, maximumAge: 60000 },
+    );
+    return () => { cancelled = true; };
+  }, []);
+
   const handleGetLocation = () => {
     if (!navigator.geolocation) { toast.error('Your browser does not support location access'); return; }
     setLocating(true);
@@ -206,44 +222,29 @@ export function RequestListingModal({ onClose }: Props) {
       (pos) => {
         set('latitude', pos.coords.latitude.toFixed(6));
         set('longitude', pos.coords.longitude.toFixed(6));
-        setMapsLink(''); setParsedPreview(null); setMapsLinkInput('');
         setLocating(false); setErrors((e) => ({ ...e, location: '' }));
         toast.success('Location captured!');
       },
       (err) => {
         setLocating(false);
         if (err.code === err.PERMISSION_DENIED) toast.error('Location permission denied.');
-        else toast.error('Could not get your location. Try again or enter a Maps link.');
+        else toast.error('Could not get your location. Tap on the map to set it manually.');
       },
       { timeout: 10000, maximumAge: 60000 }
     );
   };
 
-  const handleExtractFromLink = () => {
-    const trimmed = mapsLinkInput.trim();
-    if (!trimmed) { setMapsLinkError('Please paste a Google Maps link first'); return; }
-    if (trimmed.includes('maps.app.goo.gl') || trimmed.includes('goo.gl/maps')) {
-      setMapsLinkError('This is a short link. Open it in your browser, wait for it to load fully, then copy the full URL from the address bar and paste here.');
-      return;
-    }
-    const coords = parseGoogleMapsLink(trimmed);
-    if (!coords) { setMapsLinkError('Could not find coordinates. Use a full Google Maps URL (e.g. google.com/maps/place/...).'); return; }
-    setMapsLinkError(''); setParsedPreview({ lat: coords.lat, lng: coords.lng, rawUrl: trimmed });
-  };
-
-  const confirmLocation = () => {
-    if (!parsedPreview) return;
-    set('latitude', parsedPreview.lat.toFixed(6));
-    set('longitude', parsedPreview.lng.toFixed(6));
-    setMapsLink(parsedPreview.rawUrl);
-    setParsedPreview(null); setMapsLinkInput(''); setMapsLinkError('');
+  const handleMapPick = (c: Coords) => {
+    set('latitude', c.lat.toFixed(6));
+    set('longitude', c.lng.toFixed(6));
     setErrors((e) => ({ ...e, location: '' }));
   };
 
   const clearLocation = () => {
     set('latitude', ''); set('longitude', '');
-    setMapsLink(''); setParsedPreview(null); setMapsLinkInput(''); setMapsLinkError('');
   };
+
+
 
   /* ── Submit ─────────────────────────────────────────────────── */
   const handleSubmit = async (e: React.FormEvent) => {
