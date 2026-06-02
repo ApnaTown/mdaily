@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Loader2, CheckCircle2, Store, MapPin, Navigation, Send, FlaskConical, ShieldCheck, LogIn } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
