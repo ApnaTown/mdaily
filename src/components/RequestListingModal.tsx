@@ -503,11 +503,20 @@ export function RequestListingModal({ onClose }: Props) {
               {hasCoords ? (
                 <div className="px-3 py-2 rounded-lg flex items-center justify-between gap-2"
                   style={{ background: 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-                  <span className="text-[11px] font-mono text-foreground truncate">📍 {form.latitude}, {form.longitude}</span>
+                  <span className="text-[11px] font-mono text-foreground truncate">
+                    📍 {form.latitude}, {form.longitude}
+                    {geocoding && <span className="ml-1 text-muted-foreground not-italic">· fetching address…</span>}
+                  </span>
                   <button type="button" onClick={clearLocation} className="shrink-0 text-xs text-destructive font-semibold hover:opacity-70">Clear</button>
                 </div>
               ) : (
                 <p className="text-[11px] text-muted-foreground italic">No location picked yet.</p>
+              )}
+              {gpsMessage && (
+                <div className="px-3 py-2 rounded-lg text-[11px] leading-relaxed"
+                  style={{ background: 'hsl(var(--destructive) / 0.08)', border: '1px solid hsl(var(--destructive) / 0.25)', color: 'hsl(var(--destructive))' }}>
+                  {gpsMessage}
+                </div>
               )}
               <button type="button" onClick={handleGetLocation} disabled={locating}
                 className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 border border-border"
