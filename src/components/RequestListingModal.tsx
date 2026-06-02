@@ -469,7 +469,8 @@ export function RequestListingModal({ onClose }: Props) {
               </p>
               <LocationMapPicker
                 value={hasCoords ? { lat: parseFloat(form.latitude), lng: parseFloat(form.longitude) } : null}
-                onChange={handleMapPick}
+                onChange={(c) => { setGeocoding(true); handleMapPick(c); }}
+                onGeocode={handleGeocode}
                 initialCenter={mapInitialCenter ?? MUKTAINAGAR_CENTER}
                 height={220}
               />
