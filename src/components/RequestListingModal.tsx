@@ -200,8 +200,12 @@ export function RequestListingModal({ onClose }: Props) {
 
   /* ── Location ───────────────────────────────────────────────── */
   const handleGetLocation = () => {
-    if (!navigator.geolocation) { toast.error('Your browser does not support location access'); return; }
+    if (!navigator.geolocation) {
+      setGpsMessage('Your browser does not support location access. Tap on the map to set it manually.');
+      return;
+    }
     setLocating(true);
+    setGpsMessage('');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         set('latitude', pos.coords.latitude.toFixed(6));
@@ -211,8 +215,13 @@ export function RequestListingModal({ onClose }: Props) {
       },
       (err) => {
         setLocating(false);
-        if (err.code === err.PERMISSION_DENIED) toast.error('Location permission denied.');
-        else toast.error('Could not get your location. Tap on the map to set it manually.');
+        if (err.code === err.PERMISSION_DENIED) {
+          setGpsMessage('Location permission denied. Tap on the map to set your shop location manually.');
+        } else if (err.code === err.POSITION_UNAVAILABLE) {
+          setGpsMessage('GPS unavailable right now. Tap on the map to drop a pin manually.');
+        } else {
+          setGpsMessage('Could not get your location. Tap on the map to set it manually.');
+        }
       },
       { timeout: 10000, maximumAge: 60000 }
     );
