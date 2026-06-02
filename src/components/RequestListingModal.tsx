@@ -85,6 +85,8 @@ export function RequestListingModal({ onClose }: Props) {
   const [truthConfirmed, setTruthConfirmed] = useState(false);
   const [done, setDone]         = useState(false);
   const [locating, setLocating] = useState(false);
+  const [gpsMessage, setGpsMessage] = useState<string>('');
+  const [geocoding, setGeocoding] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
   const { data: categories = [] } = useQuery({
