@@ -60,6 +60,8 @@ export function LocationMapPicker({ value, onChange, initialCenter, height = 220
   const activeCenter = value ?? initialCenter ?? null;
 
   const [layer, setLayer] = useState<'street' | 'satellite'>('satellite');
+  const dragTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (dragTimer.current) window.clearTimeout(dragTimer.current); }, []);
 
   return (
     <div className="relative rounded-lg overflow-hidden border border-border" style={{ height }}>
