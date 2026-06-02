@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 import { useEffect, useRef, useState } from 'react';
 
 export const MUKTAINAGAR_CENTER = { lat: 21.0758, lng: 75.9817 };
