@@ -97,6 +97,16 @@ export function SpeedShopModal({ onClose, onDone }: Props) {
   const [submitting, setSubmitting]   = useState(false);
   const [showCancel, setShowCancel]   = useState(false);
   const [errors, setErrors]           = useState<Record<string, string>>({});
+  const [showMr, setShowMr]           = useState(false);
+  // Per-draft per-field blur counters that trigger MarathiMirrorField auto-translate.
+  type BlurKey = 'name' | 'area' | 'sub_area' | 'address' | 'description' | 'keywords';
+  const [mrBlur, setMrBlur] = useState<Record<string, Record<BlurKey, number>>>({});
+  const bumpMrBlur = (draftId: string, k: BlurKey) =>
+    setMrBlur((all) => {
+      const cur = all[draftId] || { name: 0, area: 0, sub_area: 0, address: 0, description: 0, keywords: 0 };
+      return { ...all, [draftId]: { ...cur, [k]: cur[k] + 1 } };
+    });
+  const getBlur = (draftId: string, k: BlurKey) => mrBlur[draftId]?.[k];
 
   const { data: categories = [] } = useQuery({
     queryKey: ['admin-categories'],
