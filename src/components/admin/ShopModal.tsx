@@ -69,6 +69,13 @@ export function ShopModal({ shop, onClose, onSaved }: ShopModalProps) {
   const [mr, setMr] = useState({
     name: '', description: '', address: '', area: '', sub_area: '', keywords: '',
   });
+  // Per-field counters bumped on English-input blur to trigger auto-translate
+  // inside the matching MarathiMirrorField. One number per field.
+  const [mrBlur, setMrBlur] = useState({
+    name: 0, description: 0, address: 0, area: 0, sub_area: 0, keywords: 0,
+  });
+  const bumpMr = (k: keyof typeof mrBlur) =>
+    setMrBlur((b) => ({ ...b, [k]: b[k] + 1 }));
   const [showMr, setShowMr] = useState(false);
   const invalidateTx = useInvalidateTranslations();
 
