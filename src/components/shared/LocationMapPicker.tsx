@@ -52,6 +52,23 @@ function loadGoogleMaps(): Promise<GMaps> {
   return mapsPromise;
 }
 
+// Module-level LRU-ish cache for reverse-geocode results, keyed by rounded lat/lng (~11m precision).
+const GEOCODE_CACHE = new Map<string, { address: string; area: string }>();
+const GEOCODE_CACHE_MAX = 200;
+const geocodeKey = (lat: number, lng: number) => `${lat.toFixed(4)},${lng.toFixed(4)}`;
+const cacheGet = (k: string) => {
+  const v = GEOCODE_CACHE.get(k);
+  if (v) { GEOCODE_CACHE.delete(k); GEOCODE_CACHE.set(k, v); }
+  return v;
+};
+const cacheSet = (k: string, v: { address: string; area: string }) => {
+  GEOCODE_CACHE.set(k, v);
+  if (GEOCODE_CACHE.size > GEOCODE_CACHE_MAX) {
+    const first = GEOCODE_CACHE.keys().next().value;
+    if (first !== undefined) GEOCODE_CACHE.delete(first);
+  }
+};
+
 export function LocationMapPicker({ value, onChange, initialCenter, height = 220, onGeocode }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
