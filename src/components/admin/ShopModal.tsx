@@ -16,6 +16,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { useInvalidateTranslations } from '@/hooks/useTranslationsCache';
+import { MarathiMirrorField } from '@/components/shared/MarathiMirrorField';
 
 type DupeShopInfo = {
   id: string; name: string; phone: string; area: string | null;
