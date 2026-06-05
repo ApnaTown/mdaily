@@ -434,11 +434,13 @@ export function ShopModal({ shop, onClose, onSaved }: ShopModalProps) {
 
             <Field label="Address (Street / Full address)">
               <input value={form.address} onChange={(e) => { set('address', e.target.value); setErrors((err) => ({ ...err, area: '' })); }}
+                onBlur={() => bumpMr('address')}
                 className={inputCls} placeholder="e.g. Near Bus Stand, Station Road" maxLength={250} />
             </Field>
 
             <Field label="Area / Locality *">
               <input value={form.area} onChange={(e) => { set('area', e.target.value); setErrors((err) => ({ ...err, area: '' })); }}
+                onBlur={() => bumpMr('area')}
                 className={inputCls + (errors.area ? ' border-destructive' : '')} placeholder="e.g. Main Road, Muktainagar"
                 list="admin-common-areas" maxLength={100} />
               <datalist id="admin-common-areas">
@@ -449,16 +451,19 @@ export function ShopModal({ shop, onClose, onSaved }: ShopModalProps) {
 
             <Field label="Sub Area / Landmark (optional)">
               <input value={form.sub_area} onChange={(e) => set('sub_area', e.target.value)}
+                onBlur={() => bumpMr('sub_area')}
                 className={inputCls} placeholder="e.g. Near Police Station, Opp. Bank" maxLength={100} />
             </Field>
 
             <Field label="Description (optional)">
               <textarea value={form.description} onChange={(e) => set('description', e.target.value)}
+                onBlur={() => bumpMr('description')}
                 className={inputCls + ' min-h-[72px] resize-y'} placeholder="What does this shop sell? Any special services?" maxLength={500} />
             </Field>
 
             <Field label="Keywords (optional)">
               <input value={form.keywords} onChange={(e) => set('keywords', e.target.value)}
+                onBlur={() => bumpMr('keywords')}
                 className={inputCls} placeholder="e.g. grocery, medicines, electronics" maxLength={200} />
               <p className="text-[11px] text-muted-foreground mt-1">Separate keywords with commas</p>
             </Field>
