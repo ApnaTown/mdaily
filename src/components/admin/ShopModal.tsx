@@ -391,6 +391,7 @@ export function ShopModal({ shop, onClose, onSaved }: ShopModalProps) {
 
             <Field label="Shop Name *">
               <input value={form.name} onChange={(e) => { set('name', e.target.value); setErrors((err) => ({ ...err, name: '' })); }}
+                onBlur={() => bumpMr('name')}
                 className={inputCls + (errors.name ? ' border-destructive' : '')} placeholder="e.g. Sharma General Store" maxLength={120} />
               {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
             </Field>
