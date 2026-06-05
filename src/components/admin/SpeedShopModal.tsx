@@ -52,6 +52,13 @@ type DraftShop = {
   description: string;
   keywords: string;
   amenities: string[];
+  // Marathi mirror values — auto-translated via MyMemory, editable.
+  mr_name: string;
+  mr_area: string;
+  mr_sub_area: string;
+  mr_address: string;
+  mr_description: string;
+  mr_keywords: string;
 };
 
 function emptyDraft(): DraftShop {
@@ -64,6 +71,7 @@ function emptyDraft(): DraftShop {
     category_id: '', opening_time: '', closing_time: '',
     description: '', keywords: '',
     amenities: [],
+    mr_name: '', mr_area: '', mr_sub_area: '', mr_address: '', mr_description: '', mr_keywords: '',
   };
 }
 
