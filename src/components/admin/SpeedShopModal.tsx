@@ -238,6 +238,22 @@ export function SpeedShopModal({ onClose, onDone }: Props) {
         if (d.category_id && inserted?.id) {
           await supabase.from('shop_categories').insert({ shop_id: inserted.id, category_id: d.category_id });
         }
+
+        // Marathi translation (only when admin entered or auto-translated any field)
+        const mrPayload = {
+          name: d.mr_name.trim() || null,
+          area: d.mr_area.trim() || null,
+          sub_area: d.mr_sub_area.trim() || null,
+          address: d.mr_address.trim() || null,
+          description: d.mr_description.trim() || null,
+          keywords: d.mr_keywords.trim() || null,
+        };
+        if (inserted?.id && Object.values(mrPayload).some(Boolean)) {
+          await (supabase as any).from('shop_translations').upsert(
+            { shop_id: inserted.id, locale: 'mr', ...mrPayload },
+            { onConflict: 'shop_id,locale' },
+          );
+        }
         saved++;
       } catch (e) {
         toast.error(`Unexpected error on draft ${saved + 1}`);
