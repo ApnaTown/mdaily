@@ -72,6 +72,14 @@ export function RequestListingModal({ onClose }: Props) {
   });
   const [amenities, setAmenities] = useState<string[]>([]);
 
+  // Marathi mirror values + per-field blur signals (auto-translate on EN blur).
+  const [mr, setMr] = useState({
+    name: '', area: '', sub_area: '', address: '', description: '', keywords: '',
+  });
+  const [mrBlur, setMrBlur] = useState({ name: 0, area: 0, sub_area: 0, address: 0, description: 0, keywords: 0 });
+  const bumpMr = (k: keyof typeof mrBlur) => setMrBlur((b) => ({ ...b, [k]: b[k] + 1 }));
+  const [showMr, setShowMr] = useState(false);
+
   // The embedded map always opens centred on Muktainagar so the user has a
   // predictable starting view. They can tap "Use my GPS location" below the
   // map if they want to jump to their current position.
