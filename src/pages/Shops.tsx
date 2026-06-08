@@ -10,7 +10,7 @@ import { ShopCard } from '@/components/ShopCard';
 import { isShopOpen } from '@/lib/shopUtils';
 import { haptic } from '@/lib/uxUtils';
 import { useInterval } from '@/hooks/useInterval';
-import { useSmartBack } from '@/hooks/useSmartBack';
+// useSmartBack intentionally not used on /shops — back always goes to Home.
 import {
   Drawer,
   DrawerContent,
