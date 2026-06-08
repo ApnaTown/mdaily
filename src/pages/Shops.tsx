@@ -49,7 +49,7 @@ function ShopSkeleton() {
 export default function Shops() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const goBack = useSmartBack();
+  // Back from /shops always goes to Home (see header button below).
   const qc = useQueryClient();
   const { t } = useT();
   const localizeCat = useLocalizeCategoryName();
