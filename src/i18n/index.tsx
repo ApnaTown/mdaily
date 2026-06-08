@@ -66,19 +66,9 @@ const I18nContext = createContext<I18nContextValue>({
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(readInitialLocale);
-  const [ready, setReady] = useState<boolean>(locale === 'en');
-  // Bump on dictionary load so consumers re-render.
-  const [, force] = useState(0);
+  // Both dictionaries are bundled, so we're always ready immediately.
+  const ready = true;
 
-  // Ensure Marathi dict is loaded when needed.
-  useEffect(() => {
-    if (locale === 'mr' && Object.keys(dictionaries.mr).length === 0) {
-      setReady(false);
-      loadMr().then(() => { setReady(true); force((x) => x + 1); });
-    } else {
-      setReady(true);
-    }
-  }, [locale]);
 
   // Reflect to <html lang>, body class, and persist.
   useEffect(() => {
