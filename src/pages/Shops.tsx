@@ -371,7 +371,7 @@ export default function Shops() {
         <div className="max-w-lg mx-auto">
           {/* Title row */}
           <div className="flex items-center gap-3 mb-3">
-            <button onClick={() => goBack('/')} className="p-1 shrink-0 hover:bg-primary-foreground/10 rounded-lg transition-colors">
+            <button onClick={() => navigate('/')} aria-label="Back to home" className="p-1 shrink-0 hover:bg-primary-foreground/10 rounded-lg transition-colors">
               <ArrowLeft className="w-6 h-6" />
             </button>
             <div className="min-w-0 flex-1">
