@@ -91,12 +91,39 @@ function maybeSeed() {
 
 maybeSeed();
 
+/* ---------------- Snapshot cache ---------------- */
+// useSyncExternalStore requires getSnapshot() to return a stable reference
+// when the underlying data hasn't changed. Reading + filtering localStorage
+// on every call returns a fresh array each time, which makes React think the
+// store changed on every render and triggers "Maximum update depth exceeded"
+// (minified error #185). We memoize the full list and per-placement views,
+// invalidating only when the store actually changes.
+let snapshotAll: Banner[] | null = null;
+const snapshotByPlacement = new Map<BannerPlacement, Banner[]>();
+
+function invalidateSnapshots() {
+  snapshotAll = null;
+  snapshotByPlacement.clear();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(EVENT, invalidateSnapshots);
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === KEY) invalidateSnapshots();
+  });
+}
+
 export function listBanners(): Banner[] {
-  return safeRead();
+  if (snapshotAll === null) snapshotAll = safeRead();
+  return snapshotAll;
 }
 
 export function listBannersByPlacement(p: BannerPlacement): Banner[] {
-  return safeRead().filter((b) => b.placement === p && isBannerLive(b));
+  const cached = snapshotByPlacement.get(p);
+  if (cached) return cached;
+  const next = listBanners().filter((b) => b.placement === p && isBannerLive(b));
+  snapshotByPlacement.set(p, next);
+  return next;
 }
 
 export function getBanner(id: string): Banner | undefined {
