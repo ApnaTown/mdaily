@@ -52,13 +52,20 @@ export default function MyShop() {
   const shop = useMemo(() => ownedShops?.find((s: any) => s.id === selectedId), [ownedShops, selectedId]);
 
   // Realtime: refresh owned shop data when the row changes (e.g. admin edits, multi-device).
+  // Channel is fully torn down on shop switch / unmount to prevent duplicate handlers.
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedId || !user?.id) return;
     const channel = supabase
-      .channel(`my-shop-${selectedId}`)
+      .channel(`my-shop-${selectedId}-${user.id}-${Date.now()}`)
       .on('postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'shops', filter: `id=eq.${selectedId}` },
-        () => { qc.invalidateQueries({ queryKey: ['my-shops', user?.id] }); }
+        (payload) => {
+          // Merge fresh row into cache instead of refetching — keeps UI instant.
+          const fresh = payload.new as any;
+          qc.setQueryData(['my-shops', user.id], (old: any[] | undefined) =>
+            old ? old.map((s) => (s.id === fresh.id ? { ...s, ...fresh } : s)) : old
+          );
+        }
       )
       .subscribe();
     return () => { supabase.removeChannel(channel); };
@@ -68,7 +75,7 @@ export default function MyShop() {
   useEffect(() => {
     if (!user?.id) return;
     const channel = supabase
-      .channel(`my-requests-${user.id}`)
+      .channel(`my-requests-${user.id}-${Date.now()}`)
       .on('postgres_changes',
         { event: '*', schema: 'public', table: 'shop_requests', filter: `submitter_user_id=eq.${user.id}` },
         () => { qc.invalidateQueries({ queryKey: ['my-requests', user.id] }); }
