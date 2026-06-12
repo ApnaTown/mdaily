@@ -494,6 +494,55 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+/* ─── Sync status badge (pending / saved / error+retry) ─────────── */
+function SyncBadge({
+  status, error, onRetry, pendingLabel, savedLabel, errorLabel,
+}: {
+  status: 'idle' | 'pending' | 'error' | 'saved';
+  error: string | null;
+  onRetry: () => void;
+  pendingLabel: string;
+  savedLabel: string;
+  errorLabel: string;
+}) {
+  if (status === 'idle') return null;
+
+  if (status === 'pending') {
+    return (
+      <div className="flex items-center gap-2 text-[11px] font-semibold text-muted-foreground -mt-1" role="status" aria-live="polite">
+        <CloudUpload className="w-3.5 h-3.5 animate-pulse" />
+        <span>{pendingLabel}</span>
+      </div>
+    );
+  }
+  if (status === 'saved') {
+    return (
+      <div className="flex items-center gap-2 text-[11px] font-semibold text-success -mt-1" role="status" aria-live="polite">
+        <CheckCircle className="w-3.5 h-3.5" />
+        <span>{savedLabel}</span>
+      </div>
+    );
+  }
+  // error
+  return (
+    <div className="flex items-start gap-2 -mt-1 p-2 rounded-lg bg-destructive/10 border border-destructive/30" role="alert">
+      <CloudOff className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+      <div className="flex-1 min-w-0">
+        <p className="text-[11px] font-bold text-destructive">{errorLabel}</p>
+        {error && <p className="text-[10px] text-destructive/80 line-clamp-2 mt-0.5">{error}</p>}
+      </div>
+      <button
+        onClick={onRetry}
+        className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-md bg-destructive text-destructive-foreground hover:opacity-90"
+      >
+        <RefreshCw className="w-3 h-3" /> Retry
+      </button>
+    </div>
+  );
+}
+
+
+
 
 /* ─── Engagement card (30-day) ───────────────────────────────────── */
 function EngagementCard({ shopId }: { shopId: string }) {
