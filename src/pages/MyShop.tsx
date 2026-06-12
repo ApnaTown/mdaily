@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { Store, ArrowLeft, Loader2, Phone, MessageCircle, Save, ChevronDown, ShieldCheck, Power, Inbox, PlusCircle, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { Store, ArrowLeft, Loader2, Phone, MessageCircle, Save, ChevronDown, ShieldCheck, Power, Inbox, PlusCircle, Clock, CheckCircle2, XCircle, CloudOff, RefreshCw, CheckCircle, CloudUpload } from 'lucide-react';
 import { toast } from 'sonner';
 import { TimePickerField } from '@/components/shared/TimePickerField';
 import { ClaimedBadge } from '@/components/shared/ClaimedBadge';
