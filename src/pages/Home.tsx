@@ -19,6 +19,7 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
+  DrawerDescription,
 } from '@/components/ui/drawer';
 import { useT } from '@/i18n';
 import { useLocalizeCategoryName, useLocalizedShop, useShopTranslations, useCategoryTranslations } from '@/hooks/useTranslationsCache';
