@@ -236,8 +236,18 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
     is_open: shop.is_open ?? true,
   }), [shop]);
   const [form, setForm] = useState(initial);
-  const [saving, setSaving] = useState(false);
-  const [togglingOpen, setTogglingOpen] = useState(false);
+
+  type SyncStatus = 'idle' | 'pending' | 'error' | 'saved';
+  const [toggleStatus, setToggleStatus] = useState<SyncStatus>('idle');
+  const [saveStatus, setSaveStatus]     = useState<SyncStatus>('idle');
+  const [toggleErr, setToggleErr]       = useState<string | null>(null);
+  const [saveErr, setSaveErr]           = useState<string | null>(null);
+
+  // Serial in-flight guard for toggle — repeated clicks while a mutation is in flight
+  // are ignored so we never send out-of-order updates.
+  const toggleInFlight = useRef(false);
+  const saveInFlight   = useRef(false);
+  const lastFailedSavePatch = useRef<any | null>(null);
 
   function set<K extends keyof typeof form>(k: K, v: typeof form[K]) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -267,28 +277,43 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
   }
 
   async function quickToggleOpen() {
+    // Throttle: drop clicks while a previous toggle is still resolving.
+    if (toggleInFlight.current) {
+      toast.info('Please wait — previous update still syncing.');
+      return;
+    }
+    toggleInFlight.current = true;
+
     const prev = form.is_open;
     const next = !prev;
     // Optimistic: flip immediately in local state + cache.
-    setTogglingOpen(true);
+    setToggleStatus('pending');
+    setToggleErr(null);
     set('is_open', next);
     patchCache({ is_open: next });
 
     const { error } = await supabase.from('shops').update({ is_open: next }).eq('id', shop.id);
-    setTogglingOpen(false);
+    toggleInFlight.current = false;
     if (error) {
       // Rollback
       set('is_open', prev);
       patchCache({ is_open: prev });
-      toast.error(error.message);
+      setToggleStatus('error');
+      setToggleErr(error.message);
       return;
     }
+    setToggleStatus('saved');
     toast.success(next ? 'Marked as Open' : 'Marked as Closed');
+    setTimeout(() => setToggleStatus((s) => (s === 'saved' ? 'idle' : s)), 1500);
   }
 
-  async function save() {
-    if (!form.name.trim()) { toast.error('Name is required'); return; }
-    const patch = {
+  async function save(retryPatch?: any) {
+    if (saveInFlight.current) {
+      toast.info('Please wait — previous save still syncing.');
+      return;
+    }
+    if (!retryPatch && !form.name.trim()) { toast.error('Name is required'); return; }
+    const patch = retryPatch ?? {
       name: form.name.trim(),
       description: form.description.trim() || null,
       address: form.address.trim() || null,
@@ -300,22 +325,33 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
       closing_time: form.closing_time || null,
       is_open: form.is_open,
     };
+    saveInFlight.current = true;
     const prevSnapshot = qc.getQueryData(['my-shops', user?.id]);
-    setSaving(true);
+    setSaveStatus('pending');
+    setSaveErr(null);
     // Optimistic: write to cache before network round-trip.
     patchCache(patch);
 
     const { error } = await supabase.from('shops').update(patch).eq('id', shop.id);
-    setSaving(false);
+    saveInFlight.current = false;
     if (error) {
       // Rollback to pre-save snapshot
       qc.setQueryData(['my-shops', user?.id], prevSnapshot);
-      toast.error(error.message);
+      lastFailedSavePatch.current = patch;
+      setSaveStatus('error');
+      setSaveErr(error.message);
       return;
     }
+    lastFailedSavePatch.current = null;
+    setSaveStatus('saved');
     toast.success('Shop updated.');
     onSaved();
+    setTimeout(() => setSaveStatus((s) => (s === 'saved' ? 'idle' : s)), 1500);
   }
+
+  const togglingOpen = toggleStatus === 'pending';
+  const saving       = saveStatus === 'pending';
+
 
 
   return (
