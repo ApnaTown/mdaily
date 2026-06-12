@@ -256,21 +256,39 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial]);
 
+  const qc = useQueryClient();
+  const { user } = useAuth();
+
+  // Optimistically patch the shop in React Query cache so the UI flips instantly.
+  function patchCache(patch: Partial<any>) {
+    qc.setQueryData(['my-shops', user?.id], (old: any[] | undefined) =>
+      old ? old.map((s) => (s.id === shop.id ? { ...s, ...patch } : s)) : old
+    );
+  }
+
   async function quickToggleOpen() {
+    const prev = form.is_open;
+    const next = !prev;
+    // Optimistic: flip immediately in local state + cache.
     setTogglingOpen(true);
-    const next = !form.is_open;
+    set('is_open', next);
+    patchCache({ is_open: next });
+
     const { error } = await supabase.from('shops').update({ is_open: next }).eq('id', shop.id);
     setTogglingOpen(false);
-    if (error) { toast.error(error.message); return; }
-    set('is_open', next);
+    if (error) {
+      // Rollback
+      set('is_open', prev);
+      patchCache({ is_open: prev });
+      toast.error(error.message);
+      return;
+    }
     toast.success(next ? 'Marked as Open' : 'Marked as Closed');
-    onSaved();
   }
 
   async function save() {
     if (!form.name.trim()) { toast.error('Name is required'); return; }
-    setSaving(true);
-    const { error } = await supabase.from('shops').update({
+    const patch = {
       name: form.name.trim(),
       description: form.description.trim() || null,
       address: form.address.trim() || null,
@@ -281,12 +299,24 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
       opening_time: form.opening_time || null,
       closing_time: form.closing_time || null,
       is_open: form.is_open,
-    }).eq('id', shop.id);
+    };
+    const prevSnapshot = qc.getQueryData(['my-shops', user?.id]);
+    setSaving(true);
+    // Optimistic: write to cache before network round-trip.
+    patchCache(patch);
+
+    const { error } = await supabase.from('shops').update(patch).eq('id', shop.id);
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      // Rollback to pre-save snapshot
+      qc.setQueryData(['my-shops', user?.id], prevSnapshot);
+      toast.error(error.message);
+      return;
+    }
     toast.success('Shop updated.');
     onSaved();
   }
+
 
   return (
     <>
