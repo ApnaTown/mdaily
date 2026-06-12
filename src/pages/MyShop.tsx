@@ -472,7 +472,7 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
               Reset
             </button>
             <button
-              onClick={save} disabled={saving}
+              onClick={() => save()} disabled={saving}
               className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
