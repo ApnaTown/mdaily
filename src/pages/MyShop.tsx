@@ -383,9 +383,18 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
           </span>
           <span className="text-[11px] font-semibold opacity-80">Tap to toggle</span>
         </button>
+        <SyncBadge
+          status={toggleStatus}
+          error={toggleErr}
+          onRetry={quickToggleOpen}
+          pendingLabel="Syncing open/closed…"
+          savedLabel="Status synced"
+          errorLabel="Couldn't sync open/closed"
+        />
         <p className="text-[11px] text-muted-foreground -mt-2">
           Overrides scheduled hours below. Use for breaks, holidays, or unexpected closures.
         </p>
+
 
         <Section title="Basics">
           <Field label="Shop name *">
