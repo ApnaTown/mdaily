@@ -441,13 +441,23 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
           Categories, verification, and visibility are managed by admin.
         </p>
 
+        <SyncBadge
+          status={saveStatus}
+          error={saveErr}
+          onRetry={() => save(lastFailedSavePatch.current ?? undefined)}
+          pendingLabel="Saving changes…"
+          savedLabel="All changes saved"
+          errorLabel="Couldn't save changes"
+        />
+
         <button
-          onClick={save} disabled={saving || !dirty}
+          onClick={() => save()} disabled={saving || !dirty}
           className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {dirty ? 'Save Changes' : 'All changes saved'}
         </button>
+
       </div>
 
       {/* Sticky save bar — only appears when there are unsaved edits */}
