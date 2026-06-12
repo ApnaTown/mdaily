@@ -242,6 +242,13 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
       .some((k) => (form as any)[k] !== (initial as any)[k] && k !== 'is_open');
   }, [form, initial]);
 
+  // When realtime/refetch brings fresh shop data and the form has no pending edits,
+  // sync the form to the latest values so toggles & external updates appear live.
+  useEffect(() => {
+    if (!dirty) setForm(initial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
+
   async function quickToggleOpen() {
     setTogglingOpen(true);
     const next = !form.is_open;
