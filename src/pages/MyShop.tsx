@@ -51,6 +51,32 @@ export default function MyShop() {
   const selectedId = params.get('id') || ownedShops?.[0]?.id || null;
   const shop = useMemo(() => ownedShops?.find((s: any) => s.id === selectedId), [ownedShops, selectedId]);
 
+  // Realtime: refresh owned shop data when the row changes (e.g. admin edits, multi-device).
+  useEffect(() => {
+    if (!selectedId) return;
+    const channel = supabase
+      .channel(`my-shop-${selectedId}`)
+      .on('postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'shops', filter: `id=eq.${selectedId}` },
+        () => { qc.invalidateQueries({ queryKey: ['my-shops', user?.id] }); }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [selectedId, user?.id, qc]);
+
+  // Realtime: keep the requests list fresh when admins approve/reject.
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel(`my-requests-${user.id}`)
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'shop_requests', filter: `submitter_user_id=eq.${user.id}` },
+        () => { qc.invalidateQueries({ queryKey: ['my-requests', user.id] }); }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id, qc]);
+
   if (loading) return <Centered>Loading…</Centered>;
   if (!user) return <RedirectToAuth />;
   const hasOwnership = isShopkeeper || isAdmin;
