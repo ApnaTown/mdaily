@@ -566,6 +566,7 @@ export default function Home() {
             <div className="flex flex-col min-w-0 mr-16 sm:mr-0">
               <h1 className="text-base sm:text-xl md:text-2xl font-bold tracking-tight leading-tight text-primary-foreground truncate">
                 Muktainagar Daily
+                <span className="sr-only"> — Local Business Directory for Muktainagar, Jalgaon</span>
               </h1>
               <span
                 className="text-[9px] sm:text-[10px] md:text-[11px] font-semibold tracking-widest uppercase leading-none mt-0.5 truncate"
@@ -608,6 +609,7 @@ export default function Home() {
             />
             <button
               type="submit"
+              aria-label="Search shops"
               className="absolute right-2 top-1/2 -translate-y-1/2 font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg transition-colors active:scale-95 whitespace-nowrap"
               style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
             >

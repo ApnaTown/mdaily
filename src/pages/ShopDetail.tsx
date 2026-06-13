@@ -209,7 +209,13 @@ export default function ShopDetail() {
   // Build per-shop SEO meta + LocalBusiness JSON-LD
   const slugSeg = (shop as any).slug || shop.id;
   const where = [shop.area, (shop as any).sub_area].filter(Boolean).join(', ');
-  const seoTitle = `${shop.name}${where ? ` — ${where}` : ''} | Muktainagar Daily`;
+  // Keep <title> under ~60 chars: prefer "Name — Area"; drop area if name alone is long; only add brand suffix if room.
+  const baseTitle = where && `${shop.name} — ${where}`.length <= 60
+    ? `${shop.name} — ${where}`
+    : shop.name;
+  const seoTitle = `${baseTitle} | Muktainagar Daily`.length <= 60
+    ? `${baseTitle} | Muktainagar Daily`
+    : baseTitle;
   const seoDesc = (shop.description && String(shop.description).slice(0, 155)) ||
     `Contact ${shop.name}${where ? ` in ${where}` : ''}, Muktainagar. Phone, WhatsApp, hours and directions.`;
   const localBusinessLd: any = {
@@ -249,7 +255,7 @@ export default function ShopDetail() {
         description={seoDesc}
         path={`/shop/${slugSeg}`}
         image={shop.image_url || undefined}
-        ogType="business.business"
+        ogType="website"
         jsonLd={localBusinessLd}
       />
 
