@@ -373,10 +373,10 @@ export default function Shops() {
       <PageSeo
         title={
           debouncedSearch
-            ? `"${debouncedSearch}" — Search Muktainagar Daily`
+            ? `"${debouncedSearch.slice(0, 30)}" — Muktainagar Daily`
             : selectedCategories.length === 1
-            ? `${selectedCategories[0]} in Muktainagar — Muktainagar Daily`
-            : 'All Shops in Muktainagar — Muktainagar Daily'
+            ? `${selectedCategories[0]} in Muktainagar | Muktainagar Daily`
+            : 'All Shops in Muktainagar | Muktainagar Daily'
         }
         description={
           debouncedSearch
