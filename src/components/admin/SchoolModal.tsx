@@ -152,7 +152,7 @@ export function SchoolModal({ school, onClose, onSaved }: Props) {
             <label className="block text-sm font-semibold text-foreground mb-1.5">Photo</label>
             <ImageCropPicker
               previewUrl={pendingPreview ?? form.image_url ?? undefined}
-              onCropComplete={({ blob, dataUrl }) => {
+              onCropComplete={(blob, dataUrl) => {
                 setPendingBlob(blob);
                 setPendingPreview(dataUrl);
               }}

@@ -68,6 +68,7 @@ export function SchoolsTab() {
       setDeleting(false);
       return;
     }
+    void r.row;
     if (oldPath) await removeShopImageQuiet(oldPath);
     toast.success('School deleted');
     invalidate();
