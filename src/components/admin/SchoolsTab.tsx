@@ -63,12 +63,11 @@ export function SchoolsTab() {
     setDeleting(true);
     const oldPath = deleteTarget.image_url ? extractStoragePath(deleteTarget.image_url) : null;
     const r = await schoolsRepo.delete(deleteTarget.id);
-    if (!r.ok) {
+    if (r.ok === false) {
       toast.error(`Failed to delete: ${r.error}`);
       setDeleting(false);
       return;
     }
-    void r.row;
     if (oldPath) await removeShopImageQuiet(oldPath);
     toast.success('School deleted');
     invalidate();
