@@ -29,6 +29,7 @@ import { HighlightedText } from '@/components/shared/HighlightedText';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { logShopEngagement } from '@/lib/engagement';
 
 function HomeSuggestionRow({ shop: rawShop, query, onPick, localizeCat }: { shop: any; query: string; onPick: (path: string) => void; localizeCat: (id: string | null | undefined, fallback: string) => string }) {
   const shop = useLocalizedShop(rawShop) || rawShop;
@@ -73,7 +74,7 @@ function CategorySkeleton() {
 }
 
 /** Compact card used in horizontal scroll rows */
-function CompactShopCard({ shop: rawShop }: { shop: any }) {
+function CompactShopCard({ shop: rawShop, priority = false }: { shop: any; priority?: boolean }) {
   const navigate = useNavigate();
   const shop = useLocalizedShop(rawShop) || rawShop;
   const open = isShopOpen(shop);
@@ -81,10 +82,9 @@ function CompactShopCard({ shop: rawShop }: { shop: any }) {
   const shopPath = shop.slug ? `/shop/${shop.slug}` : `/shop/${shop.id}`;
   const { locale } = useT();
 
-  const logEngagement = async (type: 'call' | 'whatsapp') => {
-    try {
-      await supabase.from('shop_engagement').insert({ shop_id: shop.id, event_type: type });
-    } catch { /* non-critical — don't block user action */ }
+  const logEngagement = (type: 'call' | 'whatsapp') => {
+    // Routed through the shared helper so MPULSE Rec #5's 500ms dedupe applies.
+    logShopEngagement(shop.id, type);
   };
 
   const waNumber = useMemo(() => {
