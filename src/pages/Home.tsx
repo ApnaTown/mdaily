@@ -261,12 +261,13 @@ export default function Home() {
     queryKey: ['shops', 'all'],
     placeholderData: (previousData) => previousData,
     queryFn: async () => {
-      // B1 — slim select: only columns this page renders + the join shape used downstream.
-      // Reads from shops_with_claim view to get is_claimed without exposing shop_owners.
+      // MPULSE Rec #2 — slim initial projection. Search-only fields
+      // (keywords, description, latitude, longitude) fetched lazily below
+      // once the user actually interacts with search.
       const { data, error } = await (supabase as any)
         .from('shops_with_claim')
         .select(
-          'id, name, slug, area, sub_area, address, image_url, phone, whatsapp, opening_time, closing_time, is_open, is_verified, is_claimed, description, keywords, latitude, longitude, created_at, shop_categories(category_id, categories(name, icon, is_active))'
+          'id, name, slug, area, sub_area, address, image_url, phone, whatsapp, opening_time, closing_time, is_open, is_verified, is_claimed, created_at, shop_categories(category_id, categories(name, icon, is_active))'
         )
         .eq('is_active', true);
       if (error) throw error;
@@ -280,20 +281,45 @@ export default function Home() {
   // Marathi overlays power bilingual + typo-tolerant search.
   const { data: shopTrMap } = useShopTranslations();
   const { data: catTrMap } = useCategoryTranslations();
-  const homeFuse = useMemo(
-    () => buildShopFuse((shops as any[]) ?? [], shopTrMap, catTrMap),
-    [shops, shopTrMap, catTrMap],
-  );
 
-  // Autocomplete suggestions — top 5 fuzzy matches (typo-tolerant, EN+MR)
   // Debounce the query: rapid typing was running fuzzy search and re-rendering
   // the suggestion list on every keystroke. 250 ms keeps it snappy while
   // collapsing bursts.
   const debouncedSearch = useDebouncedValue(search, 250);
+
+  // MPULSE Rec #2 — search-index sidecar. Only fetched when the user focuses
+  // the search box or starts typing. Merged into shops for fuse index.
+  const enableSearchIndex = searchFocused || debouncedSearch.trim().length > 0;
+  const { data: searchFieldsMap } = useQuery({
+    queryKey: ['shops', 'search-index'],
+    enabled: enableSearchIndex,
+    staleTime: 120_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('shops_search_public')
+        .select('id, keywords, description, latitude, longitude');
+      if (error) throw error;
+      const map = new Map<string, any>();
+      (data ?? []).forEach((r: any) => map.set(r.id, r));
+      return map;
+    },
+  });
+
+  const shopsForSearch = useMemo(() => {
+    if (!searchFieldsMap) return shops as any[];
+    return (shops as any[]).map((s) => ({ ...s, ...(searchFieldsMap.get(s.id) || {}) }));
+  }, [shops, searchFieldsMap]);
+
+  const homeFuse = useMemo(
+    () => buildShopFuse(shopsForSearch, shopTrMap, catTrMap),
+    [shopsForSearch, shopTrMap, catTrMap],
+  );
+
+  // Autocomplete suggestions — top 5 fuzzy matches (typo-tolerant, EN+MR)
   const searchSuggestions = useMemo(() => {
     if (!searchFocused || debouncedSearch.trim().length < 2) return [];
-    return fuzzySearchShops(homeFuse, shops as any[], debouncedSearch, shopTrMap, catTrMap, 5);
-  }, [homeFuse, shops, debouncedSearch, searchFocused, shopTrMap, catTrMap]);
+    return fuzzySearchShops(homeFuse, shopsForSearch, debouncedSearch, shopTrMap, catTrMap, 5);
+  }, [homeFuse, shopsForSearch, debouncedSearch, searchFocused, shopTrMap, catTrMap]);
 
   const catShopCounts = useMemo(() => {
     const counts: Record<string, number> = {};
