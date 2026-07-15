@@ -722,9 +722,10 @@ export default function Home() {
               <span className="text-[10px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{t('home.recentlyAdded.badge')}</span>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1 snap-x snap-mandatory">
-              {recentShops.map((shop) => (
+              {recentShops.map((shop, idx) => (
                 <div key={shop.id} className="snap-start">
-                  <CompactShopCard shop={shop} />
+                  {/* MPULSE Image #1 — LCP hint on first above-the-fold card. */}
+                  <CompactShopCard shop={shop} priority={idx === 0} />
                 </div>
               ))}
             </div>
