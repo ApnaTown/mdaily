@@ -21,10 +21,10 @@ import { useT } from '@/i18n';
 import { useLocalizedShop, useLocalizeCategoryName } from '@/hooks/useTranslationsCache';
 import { BannerSlot } from '@/components/banners/BannerSlot';
 import { Skeleton } from '@/components/ui/skeleton';
+import { logShopEngagement } from '@/lib/engagement';
 
 /** Fire-and-forget engagement log — routed through the shared helper so the
  *  500ms dedupe (MPULSE Rec #5) applies here too. */
-import { logShopEngagement } from '@/lib/engagement';
 const logEngagement = (shopId: string, eventType: 'call' | 'whatsapp') =>
   logShopEngagement(shopId, eventType);
 
