@@ -77,7 +77,7 @@ if (typeof window !== 'undefined') {
       throttleTime: 1_000,
     });
     persistQueryClient({
-      queryClient,
+      queryClient: queryClient as any,
       persister,
       maxAge: 24 * 60 * 60 * 1000, // 24h
       dehydrateOptions: {
