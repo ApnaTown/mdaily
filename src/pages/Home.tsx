@@ -118,6 +118,8 @@ function CompactShopCard({ shop: rawShop, priority = false }: { shop: any; prior
             src={shop.image_url}
             alt={shop.name}
             targetWidth={200}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             onError={() => setImgError(true)}
           />
