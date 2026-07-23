@@ -584,95 +584,18 @@ export default function Home() {
         </section>
 
         {/* Browse by Shop Category (existing — demoted under the Section hub) */}
-        <section id="category-section" ref={categorySectionRef}>
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-foreground">{t('home.browseShopCategory')}</h2>
-            </div>
-            {canExpandCats && (
-              <button
-                onClick={() => {
-                  setShowAllCats((prev) => {
-                    const next = !prev;
-                    if (!next) {
-                      // collapsing — debounce: cancel any in-flight scroll request
-                      if (scrollRafRef.current !== null) {
-                        cancelAnimationFrame(scrollRafRef.current);
-                        scrollRafRef.current = null;
-                      }
-                      // wait for DOM to shrink (double rAF) then scroll precisely
-                      scrollRafRef.current = requestAnimationFrame(() => {
-                        scrollRafRef.current = requestAnimationFrame(() => {
-                          scrollRafRef.current = null;
-                          const el = categorySectionRef.current;
-                          if (el) {
-                            const top = el.getBoundingClientRect().top + window.scrollY - 8;
-                            window.scrollTo({ top, behavior: 'smooth' });
-                          } else {
-                            // fallback: section ref unavailable — locate by id, else top
-                            const fallback = document.getElementById('category-section');
-                            if (fallback) {
-                              const top = fallback.getBoundingClientRect().top + window.scrollY - 8;
-                              window.scrollTo({ top, behavior: 'smooth' });
-                            } else {
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }
-                          }
-                        });
-                      });
-                    }
-                    return next;
-                  });
-                }}
-                className="text-xs font-semibold text-primary hover:underline shrink-0 flex items-center gap-0.5"
-              >
-                {showAllCats ? t('home.showLess') : t('home.viewAll')} <ChevronRight className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+        <CategoryGrid
+          ref={categorySectionRef}
+          categories={categories}
+          visibleCategories={visibleCategories}
+          catShopCounts={catShopCounts}
+          showAllCats={showAllCats}
+          onToggleShowAll={() => setShowAllCats((v) => !v)}
+          canExpand={canExpandCats}
+          loading={catsLoading}
+          localizeCat={localizeCat}
+        />
 
-          {catsLoading ? (
-            <CategorySkeleton />
-          ) : sortedCategories.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground text-sm">{t('home.noCategories')}</div>
-          ) : (
-            <>
-              <div className="grid grid-cols-3 gap-2.5">
-                {visibleCategories.map((cat) => {
-                  const count = catShopCounts[cat.id] || 0;
-                  return (
-                    <button
-                      key={cat.id}
-                      onClick={() => {
-                        toast.message(t('home.openingCategory', { name: cat.name }));
-                        navigate(`/shops?category=${encodeURIComponent(cat.name)}`);
-                      }}
-                      className="group relative flex flex-col items-center gap-1.5 bg-card rounded-xl p-2.5 sm:p-3 border border-border hover:border-primary/50 hover:shadow-md transition-all duration-200 active:scale-[0.96]"
-                    >
-                      {count > 0 && (
-                        <span
-                          className="absolute top-1 right-1 text-[9px] sm:text-[10px] font-bold min-w-[18px] text-center px-1 sm:px-1.5 py-0.5 rounded-full leading-none"
-                          style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
-                        >
-                          {count}
-                        </span>
-                      )}
-                      <div
-                        className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-200"
-                        style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.04))' }}
-                      >
-                        <CategoryIcon name={cat.name} className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={1.75} />
-                      </div>
-                      <span className={cn("font-semibold text-foreground text-center leading-tight line-clamp-2 w-full", locale === 'mr' ? "text-xs sm:text-sm" : "text-[10px] sm:text-xs")}>
-                        {localizeCat(cat.id, cat.name)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </section>
 
         {/* All Shops CTA */}
         <section className="mt-5">
