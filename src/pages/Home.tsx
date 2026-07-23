@@ -2,7 +2,7 @@ import { useState, useMemo, useRef } from 'react';
 import { PageSeo } from '@/components/seo/PageSeo';
 
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, MapPin, TrendingUp, Store, ShieldCheck, ChevronRight, Check } from 'lucide-react';
+import { Search, TrendingUp, Store, ShieldCheck, ChevronRight, Check } from 'lucide-react';
 import { UserMenuDrawer } from '@/components/UserMenuDrawer';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useQuery } from '@tanstack/react-query';
