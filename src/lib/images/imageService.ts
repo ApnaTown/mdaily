@@ -65,6 +65,7 @@ export async function compressAndUploadShopImage(
   shopName: string,
   opts: UploadShopImageOptions = {},
 ): Promise<UploadedImage> {
+  assertUnderCap(file);
   const compressed = await compressImage(
     file as File,
     opts.maxWidth ?? DEFAULT_SHOP_MAX_WIDTH,
