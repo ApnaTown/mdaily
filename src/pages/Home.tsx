@@ -534,23 +534,8 @@ export default function Home() {
 
 
         {/* Recently Added */}
-        {recentShops.length >= 3 && (
-          <section className="mb-6">
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-primary shrink-0" />
-              <h2 className="text-base sm:text-lg font-bold text-foreground">{t('home.recentlyAdded')}</h2>
-              <span className="text-[10px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{t('home.recentlyAdded.badge')}</span>
-            </div>
-            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none -mx-1 px-1 snap-x snap-mandatory">
-              {recentShops.map((shop, idx) => (
-                <div key={shop.id} className="snap-start">
-                  {/* MPULSE Image #1 — LCP hint on first above-the-fold card. */}
-                  <CompactShopCard shop={shop} priority={idx === 0} />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <ShopList shops={recentShops} />
+
 
         {/* Browse by Section — hub for all content types (shops, bus, schools, …) */}
         <section className="mb-6">
