@@ -85,6 +85,7 @@ export async function uploadClaimProofImage(
   file: File | Blob,
   userId: string,
 ): Promise<UploadedImage> {
+  assertUnderCap(file);
   const blob = await compressImage(
     file as File,
     DEFAULT_CLAIM_MAX_WIDTH,
