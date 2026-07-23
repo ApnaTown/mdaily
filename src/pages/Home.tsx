@@ -62,8 +62,6 @@ export default function Home() {
   const localizeCat = useLocalizeCategoryName();
   const searchRef = useRef<HTMLInputElement>(null);
   const categorySectionRef = useRef<HTMLElement>(null);
-  // Track scroll animation frame so rapid toggles don't stack competing scrolls
-  const scrollRafRef = useRef<number | null>(null);
 
   const { data: categories = [], isLoading: catsLoading } = useQuery({
     queryKey: ['categories'],
