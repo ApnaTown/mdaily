@@ -17,7 +17,7 @@ import { uploadShopImage, removeShopImageQuiet } from '@/lib/storageNaming';
 import { extractStoragePath } from '@/components/admin/adminHelpers';
 import { isValidIndianPhone } from '@/lib/utils';
 import { updateShopWithConcurrency, pickOwnerEditable } from '@/lib/shopConcurrency';
-import { useRealtimeRow, useRealtimeChannel } from '@/hooks/useRealtime';
+import { useRealtimeChannel } from '@/hooks/useRealtime';
 
 import { useT } from '@/i18n';
 
