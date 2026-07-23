@@ -1,19 +1,20 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { PageSeo } from '@/components/seo/PageSeo';
 
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, MapPin, TrendingUp, Store, ShieldCheck, SlidersHorizontal, X, ChevronRight, Sparkles, Check, Phone, MessageCircle } from 'lucide-react';
+import { Search, MapPin, TrendingUp, Store, ShieldCheck, ChevronRight, Check } from 'lucide-react';
 import { UserMenuDrawer } from '@/components/UserMenuDrawer';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { isShopOpen } from '@/lib/shopUtils';
-import { ClaimedBadge } from '@/components/shared/ClaimedBadge';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { SectionIcon, type SectionKey } from '@/components/shared/SectionIcon';
-import { ShopImage } from '@/components/shared/ShopImage';
 import { BannerPopup } from '@/components/banners/BannerPopup';
 import { BannerSlot } from '@/components/banners/BannerSlot';
+import { HomeSearch } from '@/components/home/HomeSearch';
+import { CategoryGrid } from '@/components/home/CategoryGrid';
+import { ShopList } from '@/components/home/ShopList';
 import logoIcon from '@/assets/logo-icon.png';
 import {
   Drawer,
@@ -23,13 +24,12 @@ import {
   DrawerDescription,
 } from '@/components/ui/drawer';
 import { useT } from '@/i18n';
-import { useLocalizeCategoryName, useLocalizedShop, useShopTranslations, useCategoryTranslations } from '@/hooks/useTranslationsCache';
+import { useLocalizeCategoryName, useShopTranslations, useCategoryTranslations } from '@/hooks/useTranslationsCache';
 import { buildShopFuse, fuzzySearchShops } from '@/lib/fuzzySearch';
-import { HighlightedText } from '@/components/shared/HighlightedText';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { logShopEngagement } from '@/lib/engagement';
+
 
 function HomeSuggestionRow({ shop: rawShop, query, onPick, localizeCat }: { shop: any; query: string; onPick: (path: string) => void; localizeCat: (id: string | null | undefined, fallback: string) => string }) {
   const shop = useLocalizedShop(rawShop) || rawShop;
