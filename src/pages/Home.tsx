@@ -453,50 +453,22 @@ export default function Home() {
           </p>
 
           {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative mb-3">
-            <Search
-              className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none transition-colors ${
-                searchFocused ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            />
-            <input
-              ref={searchRef}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-              placeholder={t('home.search.placeholder')}
-              className="w-full pl-10 pr-[88px] py-3.5 rounded-xl text-foreground bg-card text-sm shadow-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
-              autoComplete="off"
-            />
-            <button
-              type="submit"
-              aria-label={t('shops.searchSubmit')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg transition-colors active:scale-95 whitespace-nowrap"
-              style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
-            >
-              {t('shops.searchSubmit')}
-            </button>
+          <HomeSearch
+            ref={searchRef}
+            search={search}
+            onSearchChange={setSearch}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
+            onSubmit={handleSearch}
+            searchFocused={searchFocused}
+            suggestions={searchSuggestions}
+            localizeCat={localizeCat}
+            onPickSuggestion={(shop, p) => {
+              toast.message(t('home.openingCategory', { name: shop.name }));
+              navigate(p);
+            }}
+          />
 
-            {/* Autocomplete suggestions dropdown */}
-            {searchFocused && searchSuggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-card border border-border rounded-xl shadow-2xl z-[999] overflow-hidden max-h-[320px] overflow-y-auto">
-                {searchSuggestions.map((shop: any) => (
-                  <HomeSuggestionRow
-                    key={shop.id}
-                    shop={shop}
-                    query={search}
-                    localizeCat={localizeCat}
-                    onPick={(p) => {
-                      toast.message(t('home.openingCategory', { name: shop.name }));
-                      navigate(p);
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-          </form>
 
           {/* Compact stats ribbon — single scannable line, tappable */}
           {shops.length > 0 && (
