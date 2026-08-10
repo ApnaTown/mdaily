@@ -344,10 +344,29 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
   }
 
   // Track dirty so the sticky save bar only appears with pending edits.
+  // Arrays (amenities, category_ids) are compared by value — reference
+  // comparison would report "dirty" on every render.
   const dirty = useMemo(() => {
-    return (Object.keys(initial) as (keyof typeof initial)[])
-      .some((k) => (form as any)[k] !== (initial as any)[k] && k !== 'is_open');
+    return (Object.keys(initial) as (keyof typeof initial)[]).some((k) => {
+      if (k === 'is_open') return false;
+      const a = (form as any)[k];
+      const b = (initial as any)[k];
+      if (Array.isArray(a) || Array.isArray(b)) {
+        return [...(a ?? [])].sort().join('|') !== [...(b ?? [])].sort().join('|');
+      }
+      return a !== b;
+    });
   }, [form, initial]);
+
+  function toggleCategory(id: string) {
+    setForm((f) => ({
+      ...f,
+      category_ids: f.category_ids.includes(id)
+        ? f.category_ids.filter((c) => c !== id)
+        : [...f.category_ids, id],
+    }));
+  }
+
 
   // When realtime/refetch brings fresh shop data and the form has no pending edits,
   // sync the form to the latest values so toggles & external updates appear live.
