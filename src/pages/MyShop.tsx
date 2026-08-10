@@ -792,6 +792,57 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
           <Field label={t('myShop.section.description')}>
             <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} className={inputCls + ' resize-none'} />
           </Field>
+          <Field label={t('myShop.section.keywords')}>
+            <input
+              value={form.keywords}
+              onChange={(e) => set('keywords', e.target.value)}
+              className={inputCls}
+              maxLength={200}
+              placeholder={t('myShop.keywords.placeholder')}
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">{t('myShop.keywords.help')}</p>
+            {form.keywords.trim() && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {form.keywords.split(',').map((k) => k.trim()).filter(Boolean).map((k, i) => (
+                  <span key={`${k}-${i}`} className="text-[11px] px-2 py-0.5 rounded-full bg-muted border border-border font-medium">
+                    {k}
+                  </span>
+                ))}
+              </div>
+            )}
+          </Field>
+        </Section>
+
+        <Section title={t('myShop.section.categories')}>
+          <div className="flex flex-wrap gap-2">
+            {allCategories.map((c: any) => {
+              const selected = form.category_ids.includes(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => toggleCategory(c.id)}
+                  aria-pressed={selected}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
+                    selected
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-background text-foreground border-border hover:border-primary'
+                  }`}
+                >
+                  <span>{c.icon}</span> {c.name}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-2">
+            {form.category_ids.length === 0
+              ? t('myShop.categories.none')
+              : t('myShop.categories.help')}
+          </p>
+        </Section>
+
+        <Section title={t('myShop.section.amenities')}>
+          <AmenitiesPicker value={form.amenities} onChange={(next) => set('amenities', next)} />
         </Section>
 
         <Section title={t('myShop.section.contact')}>
@@ -817,6 +868,48 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
           <Field label={t('myShop.section.address')}>
             <input value={form.address} onChange={(e) => set('address', e.target.value)} className={inputCls} />
           </Field>
+
+          <Field label={t('myShop.section.mapPin')}>
+            <LocationMapPicker
+              value={
+                form.latitude && form.longitude
+                  ? { lat: parseFloat(form.latitude), lng: parseFloat(form.longitude) }
+                  : null
+              }
+              initialCenter={MUKTAINAGAR_CENTER}
+              height={220}
+              onChange={(c) =>
+                setForm((f) => ({
+                  ...f,
+                  latitude: c.lat.toFixed(6),
+                  longitude: c.lng.toFixed(6),
+                }))
+              }
+              onGeocode={(g) =>
+                setForm((f) => ({
+                  ...f,
+                  address: f.address.trim() ? f.address : g.address,
+                  area: f.area.trim() ? f.area : g.area,
+                }))
+              }
+            />
+            <div className="flex items-center justify-between gap-2 mt-2">
+              <span className="text-[11px] font-mono text-muted-foreground truncate">
+                {form.latitude && form.longitude
+                  ? `📍 ${form.latitude}, ${form.longitude}`
+                  : t('myShop.map.help')}
+              </span>
+              {form.latitude && form.longitude && (
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, latitude: '', longitude: '' }))}
+                  className="shrink-0 text-xs text-destructive font-semibold hover:opacity-70"
+                >
+                  {t('myShop.map.clear')}
+                </button>
+              )}
+            </div>
+          </Field>
         </Section>
 
         <Section title={t('myShop.section.hours')}>
@@ -825,6 +918,7 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
             <TimePickerField label={t('myShop.section.closingTime')} optional value={form.closing_time} onChange={(v) => set('closing_time', v)} />
           </div>
         </Section>
+
 
         <p className="text-[11px] text-muted-foreground">
           {t('myShop.adminManaged')}
