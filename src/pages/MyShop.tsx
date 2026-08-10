@@ -526,6 +526,7 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
 
     // Categories live in the `shop_categories` join table — write the diff
     // separately (never through the owner-editable shop patch).
+    let catFailed = false;
     if (!retryPatch) {
       const added = form.category_ids.filter((id) => !initialCategoryIds.includes(id));
       const removed = initialCategoryIds.filter((id) => !form.category_ids.includes(id));
@@ -545,6 +546,7 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
         if (error) catError = error.message;
       }
       if (catError) {
+        catFailed = true;
         setSaveStatus('error');
         setSaveErr(catError);
         toast.error(t('myShop.toast.categorySaveFailed'), { description: catError });
@@ -554,8 +556,11 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
     }
 
     lastFailedSavePatch.current = null;
-    if (saveStatus !== 'error') setSaveStatus('saved');
-    toast.success(t('myShop.toast.updated'));
+    if (!catFailed) {
+      setSaveStatus('saved');
+      toast.success(t('myShop.toast.updated'));
+    }
+
 
     // Sync image baseline so future image swaps know what to delete.
     oldImageUrlRef.current = patch.image_url || '';
