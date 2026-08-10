@@ -18,6 +18,9 @@ import { extractStoragePath } from '@/components/admin/adminHelpers';
 import { isValidIndianPhone } from '@/lib/utils';
 import { updateShopWithConcurrency, pickOwnerEditable } from '@/lib/shopConcurrency';
 import { useRealtimeChannel } from '@/hooks/useRealtime';
+import { AmenitiesPicker, parseAmenities } from '@/components/shared/AmenitiesPicker';
+import { LocationMapPicker, MUKTAINAGAR_CENTER } from '@/components/shared/LocationMapPicker';
+
 
 import { useT } from '@/i18n';
 
