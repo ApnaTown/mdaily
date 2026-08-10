@@ -453,6 +453,17 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
         toast.error(t('myShop.toast.whatsappInvalid'));
         return;
       }
+      if (form.category_ids.length === 0) {
+        toast.error(t('myShop.toast.categoryRequired'));
+        return;
+      }
+      if (form.latitude || form.longitude) {
+        const la = parseFloat(form.latitude), ln = parseFloat(form.longitude);
+        if (isNaN(la) || isNaN(ln) || la < -90 || la > 90 || ln < -180 || ln > 180) {
+          toast.error(t('myShop.toast.locationInvalid'));
+          return;
+        }
+      }
     }
     const rawPatch = retryPatch ?? {
       name: form.name.trim(),
@@ -466,7 +477,12 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
       closing_time: form.closing_time || null,
       is_open: form.is_open,
       image_url: form.image_url || null,
+      keywords: form.keywords.trim() || null,
+      amenities: form.amenities,
+      latitude: form.latitude ? parseFloat(form.latitude) : null,
+      longitude: form.longitude ? parseFloat(form.longitude) : null,
     };
+
     // Defence in depth: even if a future bug adds an admin-only field to the
     // form, strip it before sending so owners can never overwrite moderation
     // state (is_active / is_verified / slug / categories).
