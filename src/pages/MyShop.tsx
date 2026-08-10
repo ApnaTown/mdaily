@@ -265,6 +265,14 @@ function RequestRow({ req }: { req: any }) {
 /* ─── Editor ──────────────────────────────────────────────────────── */
 function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
   const { t } = useT();
+  const initialCategoryIds = useMemo(
+    () =>
+      ((shop.shop_categories || []) as any[])
+        .map((sc) => sc?.category_id)
+        .filter(Boolean)
+        .sort(),
+    [shop],
+  );
   const initial = useMemo(() => ({
     name: shop.name || '',
     description: shop.description || '',
@@ -277,8 +285,28 @@ function ShopEditor({ shop, onSaved }: { shop: any; onSaved: () => void }) {
     closing_time: shop.closing_time || '',
     is_open: shop.is_open ?? true,
     image_url: shop.image_url || '',
-  }), [shop]);
+    keywords: shop.keywords || '',
+    amenities: parseAmenities(shop.amenities) as string[],
+    latitude: shop.latitude != null ? String(shop.latitude) : '',
+    longitude: shop.longitude != null ? String(shop.longitude) : '',
+    category_ids: initialCategoryIds as string[],
+  }), [shop, initialCategoryIds]);
   const [form, setForm] = useState(initial);
+
+  // Active categories for the owner picker
+  const { data: allCategories = [] } = useQuery({
+    queryKey: ['active-categories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('id, name, icon')
+        .eq('is_active', true)
+        .order('name');
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
   const [previewOpen, setPreviewOpen] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
   const [localPreview, setLocalPreview] = useState<string>(''); // data URL flash after crop, until upload returns
