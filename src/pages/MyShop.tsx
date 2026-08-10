@@ -38,7 +38,8 @@ export default function MyShop() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shop_owners')
-        .select('shop_id, shops(*)')
+        .select('shop_id, shops(*, shop_categories(category_id))')
+
         .eq('user_id', user!.id);
       if (error) throw error;
       return (data || []).map((r: any) => r.shops).filter(Boolean);
